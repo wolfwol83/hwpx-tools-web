@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}신구대조표 생성 완료{% endblock %}
+{% block content %}
+<h1>신구대조표 생성 완료</h1>
+
+<div class="result-box success">
+  <div class="result-icon">✅</div>
+  <h2>생성이 완료되었습니다.</h2>
+  <a href="{{ url_for('singu_download', sid=sid) }}" class="btn btn-primary btn-large">
+    📥 신구대조표.hwpx 다운로드
+  </a>
+</div>
+
+{% if log %}
+<section class="log-section">
+  <h2>처리 로그</h2>
+  <pre class="log-box">{{ log | join('\n') }}</pre>
+</section>
+{% endif %}
+
+<div class="notice">
+  <strong>확인 사항:</strong>
+  <ul>
+    <li>제안이유·주요내용은 자동 초안입니다. 개정 취지에 맞게 검토·수정하세요.</li>
+    <li>별표·별지는 제목 행만 표기됩니다. 필요 시 한글에서 이미지를 보완하세요.</li>
+  </ul>
+</div>
+
+<div class="form-actions">
+  <a href="{{ url_for('singu_form') }}" class="btn">다시 생성</a>
+  <a href="{{ url_for('index') }}" class="btn">홈으로</a>
+</div>
+{% endblock %}

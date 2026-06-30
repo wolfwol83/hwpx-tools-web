@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}조직개편 제규정 정비 — 1단계: 파일 업로드{% endblock %}
+{% block content %}
+<h1>조직개편 제규정 정비</h1>
+<div class="step-nav">
+  <span class="step active">1단계: 파일 업로드 &amp; 분석</span>
+  <span class="step">2단계: 매핑 확정 &amp; 적용</span>
+  <span class="step">3단계: 결과 다운로드</span>
+</div>
+
+<p class="page-desc">직제규정 개편 전·후 파일과 정비할 대상 규정 파일들을 업로드합니다.
+조직명 변경을 자동 추출하고 영향 문서를 파악합니다.</p>
+
+{% if error %}
+<div class="alert alert-error">
+  <strong>오류 발생</strong>
+  <pre>{{ error }}</pre>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('org_reform_analyze') }}" enctype="multipart/form-data" class="tool-form">
+  <section class="form-section">
+    <h2>1. 직제규정 (개편 전·후)</h2>
+    <div class="field">
+      <label for="old_jeje">직제규정 개편 전 HWPX <span class="required">*</span></label>
+      <input type="file" id="old_jeje" name="old_jeje" accept=".hwpx" required>
+      <span class="hint">예: 직제규정_R31.hwpx</span>
+    </div>
+    <div class="field">
+      <label for="new_jeje">직제규정 개편 후 HWPX <span class="required">*</span></label>
+      <input type="file" id="new_jeje" name="new_jeje" accept=".hwpx" required>
+      <span class="hint">예: 직제규정_R32.hwpx</span>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <h2>2. 정비 대상 제규정 (선택)</h2>
+    <div class="field">
+      <label for="targets">대상 규정 HWPX (여러 개 선택 가능)</label>
+      <input type="file" id="targets" name="targets" accept=".hwpx" multiple>
+      <span class="hint">조직명을 참조하는 내규·요령·지침 등. 나중에 추가할 수 없으므로 한번에 업로드하세요.</span>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">분석 시작</button>
+    <span class="hint-action">파일 수에 따라 수십 초가 걸릴 수 있습니다.</span>
+  </div>
+</form>
+{% endblock %}

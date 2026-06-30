@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}조직개편 제규정 정비 — 결과{% endblock %}
+{% block content %}
+<h1>조직개편 제규정 정비</h1>
+<div class="step-nav">
+  <span class="step done">1단계: 파일 업로드 &amp; 분석 ✓</span>
+  <span class="step done">2단계: 매핑 확정 &amp; 적용 ✓</span>
+  <span class="step active">3단계: 결과 다운로드</span>
+</div>
+
+{% if errors %}
+<div class="alert alert-error">
+  <strong>일부 오류 발생</strong>
+  <ul>
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if results %}
+<div class="result-box success">
+  <div class="result-icon">✅</div>
+  <h2>처리 완료 — {{ results | length }}개 파일</h2>
+  <a href="{{ url_for('org_reform_download', sid=sid) }}" class="btn btn-primary btn-large">
+    📥 결과.zip 다운로드
+  </a>
+</div>
+
+<section class="result-detail">
+  <h2>처리 상세</h2>
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>원본 파일</th>
+        <th>개정본</th>
+        <th>치환 건수</th>
+        <th>신구대조표</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td>{{ r.revised }}</td>
+        <td>{{ r.changes }}건 ({{ r.paras }}개 문단)</td>
+        <td>{% if r.singu %}{{ r.singu }}{% else %}<span class="hint">—</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<div class="alert alert-error">처리된 파일이 없습니다.</div>
+{% endif %}
+
+<div class="notice">
+  <strong>확인 사항:</strong>
+  <ul>
+    <li>명칭 치환만 자동입니다. 조 신설·삭제, 별표 직제표 등 구조 변경은 한글에서 직접 보완하세요.</li>
+    <li>신구대조표의 제안이유·주요내용은 자동 초안입니다. 반드시 검토·수정하세요.</li>
+    <li>치환 건수와 원본 출현 건수를 대조해 누락이 없는지 확인하세요.</li>
+  </ul>
+</div>
+
+<div class="form-actions">
+  <a href="{{ url_for('org_reform_form') }}" class="btn">새로 시작</a>
+  <a href="{{ url_for('index') }}" class="btn">홈으로</a>
+</div>
+{% endblock %}

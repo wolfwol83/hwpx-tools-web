@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}HWPX 규정 정비 도구{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>HWPX 규정 정비 자동화</h1>
+  <p class="subtitle">한글(HWPX) 규정 문서의 신구대조표 생성 및 조직개편 제규정 정비를 자동화합니다.</p>
+</div>
+
+<div class="card-grid">
+  <a class="tool-card" href="{{ url_for('singu_form') }}">
+    <div class="card-icon">📄</div>
+    <h2>신구대조표 생성</h2>
+    <p>현행·개정 HWPX를 비교해 표준 양식의 신구대조표 HWPX를 자동 생성합니다.</p>
+    <ul class="feature-list">
+      <li>현행·개정 HWPX 업로드</li>
+      <li>신구대조표 템플릿 적용</li>
+      <li>제안이유·주요내용 자동 초안</li>
+      <li>별표/별지 이미지 행 보존</li>
+    </ul>
+    <span class="btn">시작하기 →</span>
+  </a>
+
+  <a class="tool-card" href="{{ url_for('org_reform_form') }}">
+    <div class="card-icon">🏢</div>
+    <h2>조직개편 제규정 정비</h2>
+    <p>직제규정 개편 전·후를 비교해 관련 제규정에서 조직명을 자동 치환·정비합니다.</p>
+    <ul class="feature-list">
+      <li>직제규정 개편 전·후 비교</li>
+      <li>관련 규정 영향 파악 보고서</li>
+      <li>조직명 자동 치환 (개정본 생성)</li>
+      <li>신구대조표 일괄 생성 (선택)</li>
+    </ul>
+    <span class="btn">시작하기 →</span>
+  </a>
+</div>
+
+<div class="notice">
+  <strong>주의:</strong> .hwp(구형) 파일은 지원하지 않습니다. 한글에서 .hwpx로 저장 후 업로드하세요.
+  최대 업로드 크기는 파일당 50MB입니다.
+</div>
+{% endblock %}

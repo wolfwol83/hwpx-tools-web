@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}신구대조표 생성{% endblock %}
+{% block content %}
+<h1>신구대조표 생성</h1>
+<p class="page-desc">현행·개정·템플릿 HWPX 파일 3개를 업로드하면 신구대조표 HWPX를 자동으로 생성합니다.</p>
+
+{% if error %}
+<div class="alert alert-error">
+  <strong>오류 발생</strong>
+  <pre>{{ error }}</pre>
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="tool-form">
+  <section class="form-section">
+    <h2>1. 파일 업로드</h2>
+    <div class="field">
+      <label for="old_hwpx">현행 HWPX <span class="required">*</span></label>
+      <input type="file" id="old_hwpx" name="old_hwpx" accept=".hwpx" required>
+      <span class="hint">개정 전 규정 문서</span>
+    </div>
+    <div class="field">
+      <label for="new_hwpx">개정 HWPX <span class="required">*</span></label>
+      <input type="file" id="new_hwpx" name="new_hwpx" accept=".hwpx" required>
+      <span class="hint">개정 후 규정 문서</span>
+    </div>
+    <div class="field">
+      <label for="tmpl_hwpx">신구대조표 템플릿 HWPX <span class="required">*</span></label>
+      <input type="file" id="tmpl_hwpx" name="tmpl_hwpx" accept=".hwpx" required>
+      <span class="hint">표지·스타일 골격을 제공하는 양식 파일 (기존 신구대조표 한 부 사용 가능)</span>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <h2>2. 표지 정보</h2>
+    <div class="field">
+      <label for="jean_il">제안일</label>
+      <input type="text" id="jean_il" name="jean_il"
+             placeholder="예: 2026. 6. 30."
+             value="{{ form.jean_il if form else '' }}">
+      <span class="hint">입력하지 않으면 템플릿 기존 값 유지</span>
+    </div>
+    <div class="field">
+      <label for="jean_ja">제안자</label>
+      <input type="text" id="jean_ja" name="jean_ja"
+             placeholder="예: 경영기획부장 홍길동"
+             value="{{ form.jean_ja if form else '' }}">
+    </div>
+    <div class="field">
+      <label for="title">신구대조표 제목 (선택)</label>
+      <input type="text" id="title" name="title"
+             placeholder="예: ○○지침 개정(안)"
+             value="{{ form.title if form else '' }}">
+      <span class="hint">다른 규정 템플릿을 골격으로 쓸 때 제목을 직접 지정</span>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">신구대조표 생성</button>
+    <span class="hint-action">처리에 수십 초가 걸릴 수 있습니다.</span>
+  </div>
+</form>
+
+<div class="notice">
+  <strong>참고:</strong> 별표·별지는 템플릿의 이미지 행을 그대로 보존합니다.
+  개정 대상 별표·별지가 달라졌으면 생성 후 한글에서 이미지를 직접 교체하세요.
+  제안이유·주요내용은 자동 초안이므로 반드시 검토·수정하세요.
+</div>
+{% endblock %}
