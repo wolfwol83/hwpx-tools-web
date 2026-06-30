@@ -6,9 +6,9 @@
 <div class="result-box success">
   <div class="result-icon">✅</div>
   <h2>생성이 완료되었습니다.</h2>
-  <a href="{{ url_for('singu_download', sid=sid) }}" class="btn btn-primary btn-large">
+  <button id="dl-btn" class="btn btn-primary btn-large" onclick="downloadResult()">
     📥 신구대조표.hwpx 다운로드
-  </a>
+  </button>
 </div>
 
 {% if log %}
@@ -30,4 +30,25 @@
   <a href="{{ url_for('singu_form') }}" class="btn">다시 생성</a>
   <a href="{{ url_for('index') }}" class="btn">홈으로</a>
 </div>
+
+<script>
+const B64 = {{ result_b64 | tojson }};
+
+function b64ToBlob(b64, mime) {
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return new Blob([buf], { type: mime });
+}
+
+function downloadResult() {
+  const blob = b64ToBlob(B64, 'application/octet-stream');
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = '신구대조표.hwpx';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
 {% endblock %}

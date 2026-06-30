@@ -15,6 +15,14 @@
 </div>
 {% endif %}
 
+{% if total_b64_kb and total_b64_kb > 3072 %}
+<div class="alert alert-error">
+  ⚠️ 대상 파일 총 크기가 <strong>{{ total_b64_kb }}KB</strong>입니다.
+  Vercel 무료 플랜에서는 4.5MB 초과 시 전송에 실패할 수 있습니다.
+  파일 수를 줄이거나 Render/Railway 배포를 권장합니다.
+</div>
+{% endif %}
+
 <!-- ── 분석 결과 보고서 ─────────────────────────────────────────────── -->
 <section class="report-section">
   <h2>분석 결과</h2>
@@ -74,43 +82,46 @@
 <!-- ── 적용 폼 ────────────────────────────────────────────────────────── -->
 <form method="post" action="{{ url_for('org_reform_apply') }}" enctype="multipart/form-data" class="tool-form">
 
+  <!-- Vercel 서버리스: 대상 파일 내용을 base64로 전달 -->
+  <input type="hidden" name="files_payload" value="{{ files_payload }}">
+  <!-- 에러 시 spec 재전달 -->
+  <input type="hidden" name="spec_json" value="{{ spec | tojson }}">
+
   <section class="form-section">
     <h2>매핑 확정 (옛 명칭 → 새 명칭)</h2>
-    <p class="hint">아래 표에서 옛→새 명칭을 확인·수정하세요. 행을 추가하거나 불필요한 행은 비워두세요.</p>
+    <p class="hint">아래 표에서 옛→새 명칭을 확인·수정하세요. 빈 행은 무시됩니다.</p>
 
-    <div id="mapping-table-wrap">
-      <table class="mapping-table" id="mapping-table">
-        <thead>
-          <tr><th>옛 명칭 (치환 대상)</th><th>새 명칭 (치환 결과)</th><th></th></tr>
-        </thead>
-        <tbody id="mapping-body">
-          {% if spec.auto_renames %}
-            {% for pair in spec.auto_renames %}
-            <tr>
-              <td><input type="text" name="old_term" value="{{ pair[0] }}" class="map-input"></td>
-              <td><input type="text" name="new_term" value="{{ pair[1] }}" class="map-input"></td>
-              <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>
-            </tr>
-            {% endfor %}
-          {% else %}
-            {% for term in spec.removed_terms %}
-            <tr>
-              <td><input type="text" name="old_term" value="{{ term }}" class="map-input"></td>
-              <td><input type="text" name="new_term" value="" class="map-input" placeholder="새 명칭 입력"></td>
-              <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>
-            </tr>
-            {% endfor %}
-            {% if not spec.removed_terms %}
-            <tr>
-              <td><input type="text" name="old_term" value="" class="map-input" placeholder="옛 명칭"></td>
-              <td><input type="text" name="new_term" value="" class="map-input" placeholder="새 명칭"></td>
-              <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>
-            </tr>
-            {% endif %}
+    <table class="mapping-table" id="mapping-table">
+      <thead>
+        <tr><th>옛 명칭 (치환 대상)</th><th>새 명칭 (치환 결과)</th><th></th></tr>
+      </thead>
+      <tbody id="mapping-body">
+        {% if spec.auto_renames %}
+          {% for pair in spec.auto_renames %}
+          <tr>
+            <td><input type="text" name="old_term" value="{{ pair[0] }}" class="map-input"></td>
+            <td><input type="text" name="new_term" value="{{ pair[1] }}" class="map-input"></td>
+            <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          {% for term in spec.removed_terms %}
+          <tr>
+            <td><input type="text" name="old_term" value="{{ term }}" class="map-input"></td>
+            <td><input type="text" name="new_term" value="" class="map-input" placeholder="새 명칭 입력"></td>
+            <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>
+          </tr>
+          {% endfor %}
+          {% if not spec.removed_terms %}
+          <tr>
+            <td><input type="text" name="old_term" value="" class="map-input" placeholder="옛 명칭"></td>
+            <td><input type="text" name="new_term" value="" class="map-input" placeholder="새 명칭"></td>
+            <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>
+          </tr>
           {% endif %}
-        </tbody>
-      </table>
-    </div>
+        {% endif %}
+      </tbody>
+    </table>
     <button type="button" class="btn btn-sm" onclick="addRow()">+ 행 추가</button>
   </section>
 
@@ -134,7 +145,7 @@
     <h2>신구대조표 템플릿 (선택)</h2>
     <p class="hint">
       신구대조표를 함께 생성하려면 각 대상 규정에 대응하는 템플릿 HWPX를 업로드하세요.
-      파일명에 대상 규정 파일명이 포함되면 자동으로 매칭합니다.
+      파일명에 대상 규정 파일명이 포함되면 자동 매칭합니다.
     </p>
     <div class="field">
       <label for="singu_templates">신구대조표 템플릿 HWPX (여러 개 가능)</label>
@@ -142,11 +153,7 @@
     </div>
     <div class="target-list">
       <strong>대상 규정 파일 목록:</strong>
-      <ul>
-        {% for name in target_names %}
-        <li>{{ name }}</li>
-        {% endfor %}
-      </ul>
+      <ul>{% for name in target_names %}<li>{{ name }}</li>{% endfor %}</ul>
     </div>
   </section>
   {% endif %}
@@ -154,6 +161,7 @@
   <div class="form-actions">
     <button type="submit" class="btn btn-primary">치환 적용 및 개정본 생성</button>
     <a href="{{ url_for('org_reform_form') }}" class="btn">처음으로</a>
+    <span class="hint-action">처리에 수십 초가 걸릴 수 있습니다.</span>
   </div>
 </form>
 
@@ -167,8 +175,6 @@ function addRow() {
     <td><button type="button" class="btn-del" onclick="delRow(this)">✕</button></td>`;
   tbody.appendChild(tr);
 }
-function delRow(btn) {
-  btn.closest('tr').remove();
-}
+function delRow(btn) { btn.closest('tr').remove(); }
 </script>
 {% endblock %}
